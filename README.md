@@ -18,8 +18,6 @@
 
 **FLITT.ss** is a desktop music player made for students. It's designed to help you focus, relax, and get through study sessions, with a dark black-and-orange interface and a hummingbird-on-a-treble-clef logo.
 
-It started as a Data Structures and Algorithms group project. Every core feature is powered by a data structure we wrote ourselves, **without using `java.util` collections**.
-
 ## Features
 
 - **Playlist navigation:** move through songs with Next / Previous
