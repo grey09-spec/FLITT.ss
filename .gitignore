@@ -1,0 +1,10 @@
+covers/
+bin/
+*.class
+dist/
+input/
+out/
+target/
+*.jar
+*.zip
+flitt_save.properties
