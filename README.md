@@ -5,7 +5,7 @@
 <h1 align="center">FLITT.ss</h1>
 
 <p align="center">
-  A music player for studying and unwinding, built in Java with hand-written data structures.
+  A music player for studying and unwinding
 </p>
 
 <p align="center">
