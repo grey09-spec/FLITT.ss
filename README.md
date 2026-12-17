@@ -85,7 +85,7 @@ FLITT.ss/
 
 ## Team
 
-Made by the FLITT.ss group for our Data Structures course.
+Made by the CISS team for our Final project in CC104.
 
 <!-- Add member names, e.g. - Name (GitHub: @username) -->
 
