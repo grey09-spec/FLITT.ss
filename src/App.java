@@ -3873,29 +3873,40 @@ public class App extends Application {
     }
 
     private Image loadLogoImage(double size) {
-        try {
-            File localPng = new File("FLITT.ss.png");
-            if (localPng.exists()) {
-                return new Image(localPng.toURI().toString(), size, size, true, true);
-            }
-            java.nio.file.Path svgPath = java.nio.file.Paths.get("FLITT.ss.svg");
-            if (Files.exists(svgPath)) {
-                String xml = Files.readString(svgPath);
-                int idx = xml.indexOf("data:image/");
-                if (idx != -1) {
-                    int comma = xml.indexOf(",", idx);
-                    int endQuote = xml.indexOf("\"", comma);
-                    if (endQuote == -1) endQuote = xml.indexOf("'", comma);
-                    if (comma != -1 && endQuote != -1) {
-                        String b64 = xml.substring(comma + 1, endQuote).replaceAll("\\s+", "");
-                        byte[] bytes = Base64.getDecoder().decode(b64);
-                        return new Image(new ByteArrayInputStream(bytes), size, size, true, true);
-                    }
+    try {
+        File appDir = new File(
+            App.class.getProtectionDomain()
+                .getCodeSource().getLocation().toURI()
+        ).getParentFile().getParentFile();
+
+        File localPng = new File(appDir, "FLITT.ss.png");
+
+        if (localPng.exists()) {
+            return new Image(localPng.toURI().toString(), size, size, true, true);
+        }
+
+        java.nio.file.Path svgPath = new File(appDir, "FLITT.ss.svg").toPath();
+
+        if (Files.exists(svgPath)) {
+            String xml = Files.readString(svgPath);
+            int idx = xml.indexOf("data:image/");
+            if (idx != -1) {
+                int comma = xml.indexOf(",", idx);
+                int endQuote = xml.indexOf("\"", comma);
+                if (endQuote == -1) endQuote = xml.indexOf("'", comma);
+                if (comma != -1 && endQuote != -1) {
+                    String b64 = xml.substring(comma + 1, endQuote)
+                        .replaceAll("\\s+", "");
+                    byte[] bytes = Base64.getDecoder().decode(b64);
+                    return new Image(new ByteArrayInputStream(bytes),
+                        size, size, true, true);
                 }
             }
-        } catch (Exception ignored) { }
-        return null;
-    }
+        }
+    } catch (Exception ignored) { }
+
+    return null;
+}
 
     public static void main(String[] args) { launch(args); }
 }
