@@ -157,74 +157,106 @@ public class DS {
     }
 
     public static class TrackQueue {
-        private final Models.Track[] arr;
-        private int front, rear = -1, count;
+        private static class Node {
+            Models.Track data;
+            Node next;
+            Node(Models.Track d) { data = d; }
+        }
 
-        public TrackQueue(int cap) { arr = new Models.Track[cap]; }
+        private Node front, rear;
+        private int count;
+        private final int capacity;
+
+        public TrackQueue(int cap) { capacity = cap; }
         public boolean isEmpty() { return count == 0; }
-        public boolean isFull() { return count == arr.length; }
+        public boolean isFull() { return false; } // Allow unlimited queue size
         public int size() { return count; }
 
         public boolean enqueue(Models.Track t) {
             if (isFull()) return false;
-            rear = (rear + 1) % arr.length;
-            arr[rear] = t;
+            Node n = new Node(t);
+            if (rear == null) front = rear = n;
+            else { rear.next = n; rear = n; }
             count++;
             return true;
         }
 
         public Models.Track dequeue() {
             if (isEmpty()) return null;
-            Models.Track t = arr[front];
-            arr[front] = null;
-            front = (front + 1) % arr.length;
+            Models.Track t = front.data;
+            front = front.next;
+            if (front == null) rear = null;
             count--;
             return t;
         }
 
-        public Models.Track peek() { return isEmpty() ? null : arr[front]; }
-        public void clear() { while (!isEmpty()) dequeue(); }
+        public Models.Track peek() { return isEmpty() ? null : front.data; }
+        public void clear() { front = rear = null; count = 0; }
 
         public boolean removeTrack(Models.Track target) {
             if (target == null || isEmpty()) return false;
-            Models.Track[] items = toArray();
-            clear();
             boolean removed = false;
-            for (Models.Track item : items) {
-                if (sameTrack(item, target)) removed = true;
-                else enqueue(item);
+            Node prev = null, cur = front;
+            while (cur != null) {
+                if (sameTrack(cur.data, target)) {
+                    unlink(prev, cur);
+                    cur = (prev == null) ? front : prev.next;
+                    removed = true;
+                } else {
+                    prev = cur;
+                    cur = cur.next;
+                }
             }
             return removed;
         }
+
         public Models.Track removeAt(int index) {
             if (index < 0 || index >= count) return null;
-            Models.Track[] items = toArray();
-            Models.Track removed = items[index];
-            clear();
-            for (int i = 0; i < items.length; i++) {
-                if (i != index) enqueue(items[i]);
+            Node prev = null, cur = front;
+            for (int i = 0; i < index; i++) {
+                prev = cur;
+                cur = cur.next;
             }
-            return removed;
+            unlink(prev, cur);
+            return cur.data;
+        }
+
+        private void unlink(Node prev, Node cur) {
+            if (prev == null) front = cur.next;
+            else prev.next = cur.next;
+            if (cur == rear) rear = prev;
+            count--;
         }
 
         public boolean move(int fromIdx, int toIdx) {
             if (fromIdx < 0 || fromIdx >= count || toIdx < 0 || toIdx >= count || fromIdx == toIdx) return false;
-            Models.Track[] items = toArray();
-            Models.Track moved = items[fromIdx];
-            if (fromIdx < toIdx) {
-                for (int i = fromIdx; i < toIdx; i++) items[i] = items[i + 1];
-            } else {
-                for (int i = fromIdx; i > toIdx; i--) items[i] = items[i - 1];
+            Node prevFrom = null, fromNode = front;
+            for (int i = 0; i < fromIdx; i++) {
+                prevFrom = fromNode;
+                fromNode = fromNode.next;
             }
-            items[toIdx] = moved;
-            clear();
-            for (Models.Track item : items) enqueue(item);
+            unlink(prevFrom, fromNode);
+            fromNode.next = null;
+
+            if (toIdx == 0) {
+                fromNode.next = front;
+                front = fromNode;
+                if (rear == null) rear = fromNode;
+            } else {
+                Node prevTo = front;
+                for (int i = 0; i < toIdx - 1; i++) prevTo = prevTo.next;
+                fromNode.next = prevTo.next;
+                prevTo.next = fromNode;
+                if (prevTo == rear) rear = fromNode;
+            }
+            count++;
             return true;
         }
-        
+
         public Models.Track[] toArray() {
             Models.Track[] out = new Models.Track[count];
-            for (int i = 0; i < count; i++) out[i] = arr[(front + i) % arr.length];
+            int i = 0;
+            for (Node c = front; c != null; c = c.next) out[i++] = c.data;
             return out;
         }
     }
